@@ -64,6 +64,8 @@ IEEE80211_STYPE_AUTH = 11
 IEEE80211_STYPE_DEAUTH = 12
 IEEE80211_STYPE_ACTION = 13
 
+IEEE80211_RADIOTAP_F_FCS = 0x10
+
 WLAN_STATUS_SUCCESS = 0
 WLAN_STATUS_UNSPECIFIED_FAILURE = 1
 WLAN_STATUS_ASSOC_DENIED_UNSPEC = 12
@@ -355,6 +357,10 @@ class RadiotapFrame:
         
         stream.seek(length)
         self.data = stream.readall()
+        if self.flags is not None and (self.flags & IEEE80211_RADIOTAP_F_FCS):
+            if len(self.data) < 4:
+                raise ValueError("Radiotap frame is too short for FCS")
+            self.data = self.data[:-4]
 
 
 @dataclass
